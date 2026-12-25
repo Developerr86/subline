@@ -1,0 +1,26 @@
+{
+  "name": "subline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Subtitle videos entirely in the browser: local speech-to-text, noise removal and burned-in export.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource/barlow": "^6.0.0",
+    "@lofcz/deepfilternet-web": "^0.1.0",
+    "mediabunny": "^1.66.8",
+    "onnxruntime-web": "^1.31.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

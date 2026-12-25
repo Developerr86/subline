@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Subtitle a video without uploading it. Speech recognition, noise removal and rendering all run on your computer." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Subline</title>
+  </head>
+  <body>
+    <header class="bar">
+      <h1 class="brand">Subline</h1>
+      <p id="file-name" class="file-name"></p>
+      <div class="bar-actions" id="bar-actions" hidden>
+        <button type="button" id="change-file">Open another</button>
+        <button type="button" id="save-srt" data-needs="cues">Download SRT</button>
+        <button type="button" id="save-vtt" data-needs="cues">Download VTT</button>
+        <button type="button" id="export" class="primary" data-needs="export">Export video</button>
+      </div>
+    </header>
+
+    <div id="job" class="job" hidden>
+      <span id="job-label" role="status"></span>
+      <progress id="job-progress" max="1" aria-labelledby="job-label"></progress>
+      <span id="job-percent" class="time"></span>
+      <button type="button" id="job-cancel">Cancel</button>
+    </div>
+    <p id="notice" class="notice" role="alert" hidden></p>
+
+    <input type="file" id="file" accept="video/*,.mkv,.mov,.ts" hidden />
+
+    <main id="welcome" class="welcome">
+      <button type="button" id="drop" class="drop">
+        <span class="drop-title">Drop a video to subtitle it</span>
+        <span class="drop-hint">or click to choose a file</span>
+      </button>
+      <p class="drop-note">
+        Your video never leaves this computer. The first time you generate subtitles, the speech model downloads
+        once (210 to 365 MB) and is then kept in your browser.
+      </p>
+    </main>
+
+    <main id="editor" class="editor" hidden>
+      <section class="stage-column" aria-label="Preview">
+        <div id="stage" class="stage">
+          <video id="video" playsinline preload="auto"></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+        </div>
+        <div class="transport">
+          <button type="button" id="play" class="play">Play</button>
+          <span class="time"><span id="now">0:00.00</span> / <span id="total">0:00.00</span></span>
+          <label class="volume">Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="1" /></label>
+        </div>
+        <canvas id="timeline" class="timeline" tabindex="0" role="slider" aria-label="Playback position"></canvas>
+
+        <div class="tools">
+          <fieldset>
+            <legend>Background noise</legend>
+            <button type="button" id="clean" data-needs="audio">Remove noise</button>
+            <div id="clean-options" hidden>
+              <label class="check"><input type="checkbox" id="clean-on" checked /> Use cleaned audio</label>
+              <label class="field">Strength <input type="range" id="strength" min="0.1" max="1" step="0.05" value="1" /></label>
+              <p class="hint">Applies to the preview and the exported video.</p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Subtitle style</legend>
+            <label class="field">Size <input type="range" id="style-size" min="3" max="10" step="0.25" /></label>
+            <label class="field">Height <input type="range" id="style-offset" min="0" max="85" step="1" /></label>
+            <label class="field">Background
+              <select id="style-background"><option value="box">Box</option><option value="outline">Outline</option></select>
+            </label>
+            <label class="field">Colour <input type="color" id="style-color" /></label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="cues-column" aria-label="Subtitles">
+        <div class="cues-bar">
+          <button type="button" id="generate" class="primary" data-needs="audio">Generate subtitles</button>
+          <select id="device" aria-label="Run the speech model on">
+              <option value="auto">Auto device</option>
+            <option value="gpu">GPU</option>
+            <option value="cpu">CPU</option>
+          </select>
+          <span class="spacer"></span>
+          <button type="button" id="undo" disabled>Undo</button>
+          <button type="button" id="add" title="Adds a subtitle at the current position">Add</button>
+        </div>
+        <p id="cues-empty" class="empty">No subtitles yet. Generate them from the speech, or add your own at the playhead.</p>
+        <ol id="cues" class="cues"></ol>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
