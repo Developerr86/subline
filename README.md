@@ -67,3 +67,8 @@ are by [eschmidbauer](https://huggingface.co/eschmidbauer/parakeet-redux-onnx),
 [mrfakename](https://huggingface.co/mrfakename/parakeet-redux-ONNX) and
 [Olicorne](https://huggingface.co/Olicorne/parakeet-tdt-0.6b-v3-redux-onnx). DeepFilterNet is by Hendrik
 Schröter and contributors (MIT or Apache 2.0). Captions are set in Barlow (OFL).
+
+## License
+
+Subline is released under the [MIT License](LICENSE). The speech model and libraries keep their own licenses,
+listed above.
