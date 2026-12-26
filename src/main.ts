@@ -262,14 +262,12 @@ $('generate').onclick = () => {
   job('Starting the speech model', async () => {
     const pcm = await ensureAudio()
     if (!pcm) return
-    // Ask the browser not to evict the cached model; refusal is harmless.
-    navigator.storage?.persist?.().catch(() => {})
     // Always listen to the original audio: enhancement removes cues that recognisers rely on.
     const { words, device, seconds } = await engine.transcribe(
       pcm,
       $<HTMLSelectElement>('device').value as Device | 'auto',
       (e) => {
-        if (e.type === 'download') {
+        if (e.type === 'load') {
           const mb = (n: number) => Math.round(n / 1e6)
           progress(`Loading speech model, ${mb(e.loaded)} of ${mb(e.total)} MB`, e.loaded / e.total)
         } else if (e.type === 'warmup') {

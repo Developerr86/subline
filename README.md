@@ -2,19 +2,27 @@
 
 Subtitle a video in your browser without uploading it. Subline transcribes the speech, lets you edit the
 subtitles over a live preview, and exports an MP4 with them burned in, or just an SRT or VTT file. It can
-also remove background noise. All processing runs on your own machine; there is no server.
+also remove background noise. All processing runs on your own machine; nothing is uploaded.
 
 ## Run it
 
-Needs Node 22.18 or later, and the latest Chrome or Edge.
+You need [Node.js](https://nodejs.org) 22.18 or later, and the latest Chrome or Edge.
 
 ```sh
-npm install
-npm run dev
+git clone https://github.com/Developerr86/subline.git
+cd subline
 ```
 
-The first time you generate subtitles, the speech model downloads from Hugging Face (about 210 MB for CPU,
-365 MB for GPU). It is then cached by the browser. Your video is never sent anywhere.
+Then run the start script:
+
+- **Windows:** double-click `start.bat`
+- **macOS or Linux:** run `./start.sh`
+
+It installs anything missing, downloads the speech model into `models/`, and opens Subline in your browser.
+The first run downloads about 555 MB of model files plus the packages. After that it starts in seconds and
+works offline. If a download is interrupted, run the script again and it continues where it stopped.
+
+Subline opens in your default browser. If that isn't Chrome or Edge, copy the address into one of them.
 
 ## How it works
 
@@ -25,6 +33,7 @@ The first time you generate subtitles, the speech model downloads from Hugging F
 | Noise removal | [DeepFilterNet3](https://github.com/Rikorose/DeepFilterNet) | WASM, split across up to 4 CPU cores |
 | Subtitle drawing | Canvas 2D, `src/lib/caption.ts` | One function draws both the preview and the export, so they match |
 
+- `scripts/start.mjs`: setup and local server; `src/lib/models.json` lists the model files it downloads
 - `src/main.ts`: interface and editor state
 - `src/engine.ts`: starts, feeds and cancels the workers
 - `src/workers/`: `stt.ts`, `denoise.ts` and `media.ts`
@@ -42,22 +51,12 @@ CPU, noise removal 4 s, export 5 s.
 - Audio is held in memory while editing, at about 350 MB per hour of video, or three times that with noise
   removal on.
 
-## Deploy
+## Develop
 
-`npm run build` writes a static site to `dist/`. The host must send these headers, or transcription on the
-CPU drops to a single thread:
-
-```
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
-```
-
-`public/_headers` sets them on Netlify. Cloudflare Pages reads the same file but rejects files over 25 MB,
-and two of the WASM files are larger than that. GitHub Pages cannot set headers.
-
-## Test
+Run the start script once to get the model, then:
 
 ```sh
+npm run dev
 npm test
 ```
 

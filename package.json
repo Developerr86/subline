@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Subtitle videos entirely in the browser: local speech-to-text, noise removal and burned-in export.",
   "scripts": {
+    "start": "node scripts/start.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
@@ -22,5 +23,8 @@
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

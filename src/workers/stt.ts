@@ -1,13 +1,13 @@
 import * as ort from 'onnxruntime-web/webgpu'
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 import ortModule from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url'
-import { FILES, fetchModel, type Device } from '../lib/models.ts'
+import { filesFor, readModel, type Device } from '../lib/models.ts'
 import { SAMPLE_RATE, STT_RATE, chunkAtPauses, toSpeechRate } from '../lib/pcm.ts'
 import { tokensToWords, type Token, type Word } from '../lib/cues.ts'
 import { serve } from '../lib/rpc.ts'
 
 export type SttEvent =
-  | { type: 'download'; loaded: number; total: number }
+  | { type: 'load'; loaded: number; total: number }
   | { type: 'warmup'; device: Device }
   | { type: 'progress'; done: number; text: string }
 export type SttResult = { words: Word[]; device: Device; seconds: number }
@@ -46,14 +46,14 @@ async function load(device: Device, emit: (e: SttEvent) => void): Promise<Model>
     await Promise.all([model.preprocessor.release(), model.encoder.release(), model.decoder.release()])
     model = null
   }
-  const files = [FILES.preprocessor, FILES.decoder, FILES.vocab, FILES.encoder[device]]
+  const files = filesFor(device)
   const total = files.reduce((sum, f) => sum + f.bytes, 0)
   const loaded = files.map(() => 0)
   const [preprocessor, decoder, vocab, encoder] = await Promise.all(
     files.map((file, i) =>
-      fetchModel(file, (bytes) => {
+      readModel(file, (bytes) => {
         loaded[i] = bytes
-        emit({ type: 'download', loaded: loaded.reduce((a, b) => a + b, 0), total })
+        emit({ type: 'load', loaded: loaded.reduce((a, b) => a + b, 0), total })
       }),
     ),
   )
